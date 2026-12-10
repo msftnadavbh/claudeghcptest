@@ -1,0 +1,50 @@
+name: Windows tests
+
+on:
+  pull_request:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.15']
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check Windows files for local paths and credentials
+        shell: bash
+        run: |
+          # Character classes keep the pattern from matching itself. List filenames only.
+          if git grep -lE '[C]:\\Users\\|/[U]sers/|gh[pousr]_[A-Za-z0-9]{20,}|github[_]pat_|sk[-]ant-' -- windows; then
+            exit 1
+          else
+            test "$?" -eq 1  # No matches; any other git error fails the step.
+          fi
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
+      - name: Run Windows offline tests
+        run: python -B -m unittest discover -s windows/tests -v
+      - name: Smoke-test the PowerShell and cmd entry points
+        shell: pwsh
+        run: |
+          .\windows\ghcp.ps1 --help
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmd /c windows\ghcp.cmd --help
+          exit $LASTEXITCODE

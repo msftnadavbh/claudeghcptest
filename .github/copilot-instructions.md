@@ -7,3 +7,4 @@ Run `python3 -B -m unittest discover -s tests -v` from the repository root. The 
 - Never run `./install` or `./uninstall` against a real `HOME`. For manual checks, prefer `--dry-run` with `--sandbox-home` under a fresh temporary `HOME`.
 - Never launch Claude Desktop in CI.
 - Never add tokens to code, configuration, fixtures, or logs.
+- Windows tooling lives in `windows/` and is independent of the macOS scripts. Run its tests with `python -B -m unittest discover -s windows/tests -v`. Never run `windows\ghcp.ps1 on|off|uninstall` against the real `%LOCALAPPDATA%` in automation.

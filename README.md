@@ -15,6 +15,8 @@ You need macOS, Claude Desktop, Python 3 (tested with 3.15), and GitHub CLI sign
 
 Use `./install --dry-run` to preview changes or `./install --help` for options. Keep Claude closed until installation finishes.
 
+**On Windows?** See [windows/README.md](windows/README.md) for `windows\ghcp.ps1 on | off | status`.
+
 ## Use your existing sign-in
 
 **Gateway mode** sends inference to `https://api.githubcopilot.com` with bearer authentication. Desktop runs the absolute `gh` executable with a separate argument list to obtain credentials at runtime. Setup stores helper paths, not a token. There is no inference proxy or credential wrapper to keep running.
